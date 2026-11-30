@@ -1,4 +1,4 @@
-# Trabalho 4 — Comunicação Indireta (Opção C: Filas de Mensagens)
+# Trabalho 3 — Comunicação Indireta (Opção C: Filas de Mensagens)
 
 Evolução do sistema da loja de roupas (Trabalho 2). O cliente deixa de chamar o servidor
 diretamente (`ClienteProxy("127.0.0.1", 8000)`) e passa a falar **apenas com um broker de filas**.
