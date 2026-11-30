@@ -1,0 +1,22 @@
+{
+ "loja": {
+  "estoque": [
+   {
+    "id_peca": 123,
+    "nome": "Fé",
+    "preco": 50.0,
+    "tamanho": "M"
+   }
+  ],
+  "vendas": []
+ },
+ "processados": [
+  [
+   "4e3b03f7496c468587308303f015a37c",
+   {
+    "status": "sucesso",
+    "mensagem": "Camiseta Fé adicionada ao estoque."
+   }
+  ]
+ ]
+}
