@@ -1,0 +1,63 @@
+# Requisições prontas para a extensão "REST Client" do VS Code (ou o cliente HTTP do IntelliJ).
+# Clique em "Send Request" acima de cada bloco. Troque o IP para testar de outra máquina.
+@base = http://localhost:8000
+
+### Objetos distribuídos registrados
+GET {{base}}/
+
+### ── Catalogo ── cadastrar camiseta
+POST {{base}}/pecas/camisetas
+Content-Type: application/json
+
+{"nome": "Camiseta Polo", "preco": 89.90, "tamanho": "M", "quantidade_inicial": 10}
+
+### Cadastrar calça
+POST {{base}}/pecas/calcas
+Content-Type: application/json
+
+{"nome": "Calça Jeans", "preco": 120.50, "material": "Denim", "quantidade_inicial": 3}
+
+### Listar peças (filtro opcional: ?tipo=camiseta | ?tipo=calca)
+GET {{base}}/pecas
+
+### Consultar uma peça
+GET {{base}}/pecas/1
+
+### Alterar preço
+PATCH {{base}}/pecas/1
+Content-Type: application/json
+
+{"preco": 79.90}
+
+### Remover peça
+DELETE {{base}}/pecas/2
+
+### ── Estoque ── consultar tudo
+GET {{base}}/estoque
+
+### Repor unidades
+POST {{base}}/estoque/1/entrada
+Content-Type: application/json
+
+{"quantidade": 5}
+
+### Baixa manual
+POST {{base}}/estoque/1/saida
+Content-Type: application/json
+
+{"quantidade": 1}
+
+### ── Vendas ── registrar venda
+POST {{base}}/vendas
+Content-Type: application/json
+
+{"id_peca": 1, "quantidade": 2}
+
+### Listar vendas (filtros opcionais: ?id_peca=1&status=concluida)
+GET {{base}}/vendas
+
+### Resumo do faturamento
+GET {{base}}/vendas/resumo
+
+### Cancelar venda
+POST {{base}}/vendas/1/cancelar

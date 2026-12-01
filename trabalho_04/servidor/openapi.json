@@ -1,0 +1,1639 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Loja de Roupas — API",
+    "description": "\nReimplementação do serviço da loja de roupas (Trabalho 2) como **Web Service REST**.\n\nTrês objetos distribuídos, cada um com sua URI:\n\n| Objeto | Recurso | Papel |\n|---|---|---|\n| Catalogo | `/pecas` | cadastro de camisetas e calças |\n| Estoque | `/estoque` | quantidades, entrada e saída |\n| Vendas | `/vendas` | vendas com baixa automática no estoque |\n\nErros sempre vêm como `{\"erro\": {\"codigo\": \"...\", \"mensagem\": \"...\"}}`.\n",
+    "version": "4.0.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Servico"
+        ],
+        "summary": "Objetos distribuídos disponíveis",
+        "description": "Funciona como o registro (binder) do Trabalho 2: lista os objetos remotos e onde estão.",
+        "operationId": "raiz__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaizSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/saude": {
+      "get": {
+        "tags": [
+          "Servico"
+        ],
+        "summary": "Verificação de saúde",
+        "operationId": "saude_saude_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pecas": {
+      "get": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Listar peças do catálogo",
+        "operationId": "listar_pecas_pecas_get",
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "camiseta",
+                    "calca"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtra por tipo",
+              "title": "Tipo"
+            },
+            "description": "Filtra por tipo"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PecaSaida"
+                  },
+                  "title": "Response Listar Pecas Pecas Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pecas/{id_peca}": {
+      "get": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Consultar uma peça",
+        "operationId": "consultar_peca_pecas__id_peca__get",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Alterar dados de uma peça",
+        "operationId": "atualizar_peca_pecas__id_peca__patch",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PecaAtualizacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Remover peça do catálogo e do estoque",
+        "description": "As vendas já feitas com esta peça continuam no histórico.",
+        "operationId": "remover_peca_pecas__id_peca__delete",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pecas/camisetas": {
+      "post": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Cadastrar camiseta",
+        "description": "Cria a camiseta e já a registra no Estoque com `quantidade_inicial` unidades.\nO cabeçalho `Location` traz a referência do novo objeto.",
+        "operationId": "adicionar_camiseta_pecas_camisetas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CamisetaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pecas/calcas": {
+      "post": {
+        "tags": [
+          "Catalogo"
+        ],
+        "summary": "Cadastrar calça",
+        "description": "Cria a calça e já a registra no Estoque com `quantidade_inicial` unidades.",
+        "operationId": "adicionar_calca_pecas_calcas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estoque": {
+      "get": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Consultar o estoque completo",
+        "operationId": "consultar_estoque_estoque_get",
+        "parameters": [
+          {
+            "name": "apenas_disponiveis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Esconde itens zerados",
+              "default": false,
+              "title": "Apenas Disponiveis"
+            },
+            "description": "Esconde itens zerados"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estoque/{id_peca}": {
+      "get": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Consultar o estoque de uma peça",
+        "operationId": "consultar_item_estoque__id_peca__get",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEstoqueSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estoque/{id_peca}/entrada": {
+      "post": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Repor unidades (entrada)",
+        "operationId": "entrada_estoque__id_peca__entrada_post",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimentacaoEstoque"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEstoqueSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estoque/{id_peca}/saida": {
+      "post": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Dar baixa manual (saída)",
+        "description": "Para perdas/avarias. Vendas dão baixa sozinhas via POST /vendas.\nResponde 409 ESTOQUE_INSUFICIENTE se não houver unidades suficientes.",
+        "operationId": "saida_estoque__id_peca__saida_post",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Peca"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimentacaoEstoque"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEstoqueSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendas": {
+      "post": {
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Registrar venda",
+        "description": "Confere a peça no Catalogo, dá baixa no Estoque e registra a venda, tudo de forma\natômica. Responde 404 se a peça não existe e 409 ESTOQUE_INSUFICIENTE se faltar unidade.",
+        "operationId": "registrar_venda_vendas_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Listar vendas",
+        "operationId": "listar_vendas_vendas_get",
+        "parameters": [
+          {
+            "name": "id_peca",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Só vendas desta peça",
+              "title": "Id Peca"
+            },
+            "description": "Só vendas desta peça"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "concluida",
+                    "cancelada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendaSaida"
+                  },
+                  "title": "Response Listar Vendas Vendas Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendas/resumo": {
+      "get": {
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Resumo do faturamento",
+        "operationId": "resumo_vendas_resumo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoVendas"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendas/{id_venda}": {
+      "get": {
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Consultar uma venda",
+        "operationId": "consultar_venda_vendas__id_venda__get",
+        "parameters": [
+          {
+            "name": "id_venda",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Venda"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendas/{id_venda}/cancelar": {
+      "post": {
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Cancelar venda (devolve ao estoque)",
+        "description": "Responde 409 OPERACAO_INVALIDA se a venda já estiver cancelada.",
+        "operationId": "cancelar_venda_vendas__id_venda__cancelar_post",
+        "parameters": [
+          {
+            "name": "id_venda",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Venda"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendaSaida"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado (NAO_ENCONTRADO)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (ESTOQUE_INSUFICIENTE, OPERACAO_INVALIDA)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (VALIDACAO, DADOS_INVALIDOS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroSaida"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CalcaEntrada": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome",
+            "examples": [
+              "Calça Jeans"
+            ]
+          },
+          "preco": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Preco",
+            "examples": [
+              120.5
+            ]
+          },
+          "material": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Material",
+            "examples": [
+              "Denim"
+            ]
+          },
+          "quantidade_inicial": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Quantidade Inicial",
+            "description": "Unidades que já entram no estoque.",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "preco",
+          "material"
+        ],
+        "title": "CalcaEntrada"
+      },
+      "CamisetaEntrada": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome",
+            "examples": [
+              "Camiseta Polo"
+            ]
+          },
+          "preco": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Preco",
+            "examples": [
+              89.9
+            ]
+          },
+          "tamanho": {
+            "type": "string",
+            "enum": [
+              "PP",
+              "P",
+              "M",
+              "G",
+              "GG",
+              "XG"
+            ],
+            "title": "Tamanho",
+            "description": "Um de: PP, P, M, G, GG, XG (aceita minúsculas)."
+          },
+          "quantidade_inicial": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Quantidade Inicial",
+            "description": "Unidades que já entram no estoque.",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "preco",
+          "tamanho"
+        ],
+        "title": "CamisetaEntrada"
+      },
+      "DetalheErro": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "examples": [
+              "ESTOQUE_INSUFICIENTE"
+            ]
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "detalhes": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "title": "DetalheErro"
+      },
+      "ErroSaida": {
+        "properties": {
+          "erro": {
+            "$ref": "#/components/schemas/DetalheErro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erro"
+        ],
+        "title": "ErroSaida"
+      },
+      "EstoqueSaida": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEstoqueSaida"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "total_itens": {
+            "type": "integer",
+            "title": "Total Itens",
+            "description": "Quantidade de peças diferentes"
+          },
+          "total_pecas": {
+            "type": "integer",
+            "title": "Total Pecas",
+            "description": "Soma das unidades"
+          },
+          "valor_total": {
+            "type": "number",
+            "title": "Valor Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "itens",
+          "total_itens",
+          "total_pecas",
+          "valor_total"
+        ],
+        "title": "EstoqueSaida"
+      },
+      "ItemEstoqueSaida": {
+        "properties": {
+          "peca": {
+            "$ref": "#/components/schemas/PecaSaida"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          },
+          "subtotal": {
+            "type": "number",
+            "title": "Subtotal",
+            "description": "preco x quantidade"
+          },
+          "disponivel": {
+            "type": "boolean",
+            "title": "Disponivel"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "peca",
+          "quantidade",
+          "subtotal",
+          "disponivel",
+          "href"
+        ],
+        "title": "ItemEstoqueSaida"
+      },
+      "MovimentacaoEstoque": {
+        "properties": {
+          "quantidade": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "examples": [
+              2
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantidade"
+        ],
+        "title": "MovimentacaoEstoque"
+      },
+      "ObjetoInfo": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "href",
+          "descricao"
+        ],
+        "title": "ObjetoInfo"
+      },
+      "PecaAtualizacao": {
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "examples": [
+                  "Camiseta Polo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "preco": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0,
+                "examples": [
+                  89.9
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco"
+          },
+          "tamanho": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PP",
+                  "P",
+                  "M",
+                  "G",
+                  "GG",
+                  "XG"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tamanho"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1,
+                "examples": [
+                  "Denim"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PecaAtualizacao",
+        "description": "Atualização parcial: envie só os campos que mudam. `tamanho` só vale para camisetas\ne `material` só para calças."
+      },
+      "PecaSaida": {
+        "properties": {
+          "id_peca": {
+            "type": "integer",
+            "title": "Id Peca"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "camiseta",
+              "calca"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "tamanho": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tamanho",
+            "description": "Só em camisetas."
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material",
+            "description": "Só em calças."
+          },
+          "href": {
+            "type": "string",
+            "title": "Href",
+            "description": "Referência remota do objeto, ex.: /pecas/1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_peca",
+          "tipo",
+          "nome",
+          "preco",
+          "href"
+        ],
+        "title": "PecaSaida"
+      },
+      "RaizSaida": {
+        "properties": {
+          "servico": {
+            "type": "string",
+            "title": "Servico"
+          },
+          "versao": {
+            "type": "string",
+            "title": "Versao"
+          },
+          "objetos_distribuidos": {
+            "items": {
+              "$ref": "#/components/schemas/ObjetoInfo"
+            },
+            "type": "array",
+            "title": "Objetos Distribuidos"
+          },
+          "documentacao": {
+            "type": "string",
+            "title": "Documentacao"
+          },
+          "contrato_openapi": {
+            "type": "string",
+            "title": "Contrato Openapi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "servico",
+          "versao",
+          "objetos_distribuidos",
+          "documentacao",
+          "contrato_openapi"
+        ],
+        "title": "RaizSaida"
+      },
+      "ResumoPorTipo": {
+        "properties": {
+          "vendas": {
+            "type": "integer",
+            "title": "Vendas"
+          },
+          "pecas": {
+            "type": "integer",
+            "title": "Pecas"
+          },
+          "faturamento": {
+            "type": "number",
+            "title": "Faturamento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vendas",
+          "pecas",
+          "faturamento"
+        ],
+        "title": "ResumoPorTipo"
+      },
+      "ResumoVendas": {
+        "properties": {
+          "total_vendas": {
+            "type": "integer",
+            "title": "Total Vendas",
+            "description": "Vendas concluídas (não conta as canceladas)"
+          },
+          "vendas_canceladas": {
+            "type": "integer",
+            "title": "Vendas Canceladas"
+          },
+          "pecas_vendidas": {
+            "type": "integer",
+            "title": "Pecas Vendidas"
+          },
+          "faturamento": {
+            "type": "number",
+            "title": "Faturamento"
+          },
+          "ticket_medio": {
+            "type": "number",
+            "title": "Ticket Medio"
+          },
+          "por_tipo": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResumoPorTipo"
+            },
+            "type": "object",
+            "title": "Por Tipo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_vendas",
+          "vendas_canceladas",
+          "pecas_vendidas",
+          "faturamento",
+          "ticket_medio",
+          "por_tipo"
+        ],
+        "title": "ResumoVendas"
+      },
+      "VendaEntrada": {
+        "properties": {
+          "id_peca": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Peca",
+            "description": "Referência à peça (o objeto em /pecas/{id_peca}).",
+            "examples": [
+              1
+            ]
+          },
+          "quantidade": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "examples": [
+              2
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id_peca",
+          "quantidade"
+        ],
+        "title": "VendaEntrada"
+      },
+      "VendaSaida": {
+        "properties": {
+          "id_venda": {
+            "type": "integer",
+            "title": "Id Venda"
+          },
+          "peca_roupa": {
+            "$ref": "#/components/schemas/PecaSaida"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          },
+          "preco_unitario": {
+            "type": "number",
+            "title": "Preco Unitario",
+            "description": "Preço congelado no momento da venda"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "data_hora": {
+            "type": "string",
+            "title": "Data Hora",
+            "description": "ISO 8601 com fuso, ex.: 2026-12-01T16:00:00-03:00"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "concluida",
+              "cancelada"
+            ],
+            "title": "Status"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_venda",
+          "peca_roupa",
+          "quantidade",
+          "preco_unitario",
+          "total",
+          "data_hora",
+          "status",
+          "href"
+        ],
+        "title": "VendaSaida"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Servico",
+      "description": "Descoberta dos objetos distribuídos."
+    },
+    {
+      "name": "Catalogo",
+      "description": "Objeto distribuído 1 — peças (camisetas e calças)."
+    },
+    {
+      "name": "Estoque",
+      "description": "Objeto distribuído 2 — quantidades em estoque."
+    },
+    {
+      "name": "Vendas",
+      "description": "Objeto distribuído 3 — vendas e faturamento."
+    }
+  ]
+}
