@@ -1,0 +1,20 @@
+{
+  "name": "loja-cliente-typescript",
+  "version": "4.0.0",
+  "description": "Cliente em TypeScript para o Web Service REST da Loja de Roupas (Trabalho 4 — Sistemas Distribuídos)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "demo": "node src/main.ts --demo",
+    "test": "node --test tests/cliente.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.7.0"
+  }
+}
